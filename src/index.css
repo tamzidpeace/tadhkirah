@@ -1,0 +1,470 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================
+   Tadhkirah Design Tokens
+   Default: Cosmic Emerald Night
+   Light:   Fajr Dawn (Warm Celestial Parchment)
+   ============================================ */
+:root {
+  --bg-canvas: #030907;
+  --bg-app: #06110E;
+  --bg-surface: rgba(11, 31, 25, 0.78);
+  --bg-surface-solid: #0C221C;
+  --bg-surface-alt: rgba(18, 49, 40, 0.62);
+  --bg-drawer: rgba(9, 25, 20, 0.96);
+  --bg-rail: rgba(7, 21, 17, 0.66);
+  --bg-dock: rgba(10, 28, 23, 0.84);
+  --bg-emerald-soft: rgba(56, 201, 152, 0.14);
+  --bg-gold-soft: rgba(226, 186, 102, 0.14);
+
+  --emerald: #38C998;
+  --emerald-deep: #0B4A38;
+  --emerald-glow: rgba(56, 201, 152, 0.28);
+  --gold: #E2BA66;
+  --gold-bright: #F4D890;
+  --gold-border: rgba(226, 186, 102, 0.30);
+  --gold-border-soft: rgba(226, 186, 102, 0.18);
+  --border-subtle: rgba(244, 238, 224, 0.10);
+
+  --ink: #F6F1E6;
+  --ink-secondary: #ADC2B9;
+  --ink-muted: #7C998E;
+
+  --card-grad: linear-gradient(155deg, #13392E 0%, #091D18 52%, #102B30 100%);
+  --card-shadow:
+    0 34px 80px -22px rgba(0, 0, 0, 0.82),
+    0 0 42px -16px rgba(56, 201, 152, 0.22),
+    0 0 1px 1px rgba(226, 186, 102, 0.24);
+  --card-shadow-hover:
+    0 38px 88px -20px rgba(0, 0, 0, 0.86),
+    0 0 50px -14px rgba(226, 186, 102, 0.24),
+    0 0 1px 1px rgba(226, 186, 102, 0.34);
+  --shadow-dock: 0 18px 44px -10px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(226, 186, 102, 0.20);
+
+  --cat-dua-bg: rgba(56, 201, 152, 0.16);
+  --cat-dua-ink: #6FE3BA;
+  --cat-ayah-bg: rgba(226, 186, 102, 0.17);
+  --cat-ayah-ink: #F5D587;
+  --cat-hadith-bg: rgba(110, 184, 224, 0.16);
+  --cat-hadith-ink: #97D2F2;
+
+  --astrolabe-color: #E2BA66;
+  --astrolabe-opacity: 0.08;
+
+  --font-arabic: 'Amiri', serif;
+  --arabic-scale: 1;
+  --font-bn-ui: 'Hind Siliguri', sans-serif;
+  --font-bn-serif: 'Noto Serif Bengali', serif;
+  --font-en-ui: 'Plus Jakarta Sans', sans-serif;
+  --font-en-serif: 'Cormorant Garamond', serif;
+
+  --rail-w: 76px;
+  --radius-card: 30px;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme="light"] {
+  --bg-canvas: #E2DAC7;
+  --bg-app: #F5EFE2;
+  --bg-surface: rgba(255, 252, 244, 0.86);
+  --bg-surface-solid: #FFFDF7;
+  --bg-surface-alt: rgba(238, 229, 210, 0.78);
+  --bg-drawer: rgba(252, 248, 238, 0.98);
+  --bg-rail: rgba(248, 242, 228, 0.76);
+  --bg-dock: rgba(255, 252, 244, 0.88);
+  --bg-emerald-soft: rgba(14, 90, 69, 0.10);
+  --bg-gold-soft: rgba(184, 137, 52, 0.13);
+
+  --emerald: #0E5A45;
+  --emerald-deep: #093E2F;
+  --emerald-glow: rgba(14, 90, 69, 0.18);
+  --gold: #9E701F;
+  --gold-bright: #C19132;
+  --gold-border: rgba(169, 122, 38, 0.30);
+  --gold-border-soft: rgba(169, 122, 38, 0.18);
+  --border-subtle: rgba(23, 33, 29, 0.09);
+
+  --ink: #17231E;
+  --ink-secondary: #485B53;
+  --ink-muted: #6C8078;
+
+  --card-grad: linear-gradient(155deg, #FFFDF8 0%, #F7EFE0 58%, #EBF2EC 100%);
+  --card-shadow:
+    0 28px 64px -20px rgba(14, 46, 35, 0.24),
+    0 0 32px -14px rgba(184, 137, 52, 0.22),
+    0 0 1px 1px rgba(184, 137, 52, 0.24);
+  --card-shadow-hover:
+    0 34px 72px -18px rgba(14, 46, 35, 0.28),
+    0 0 40px -12px rgba(184, 137, 52, 0.28),
+    0 0 1px 1px rgba(184, 137, 52, 0.36);
+  --shadow-dock: 0 16px 38px -10px rgba(14, 46, 35, 0.20), 0 0 0 1px rgba(169, 122, 38, 0.20);
+
+  --cat-dua-bg: rgba(14, 90, 69, 0.11);
+  --cat-dua-ink: #0E5A45;
+  --cat-ayah-bg: rgba(169, 122, 38, 0.14);
+  --cat-ayah-ink: #7D5615;
+  --cat-hadith-bg: rgba(31, 81, 112, 0.11);
+  --cat-hadith-ink: #1F5170;
+
+  --astrolabe-color: #0E5A45;
+  --astrolabe-opacity: 0.06;
+}
+
+html[data-arabic-size="sm"] { --arabic-scale: 0.88; }
+html[data-arabic-size="md"] { --arabic-scale: 1; }
+html[data-arabic-size="lg"] { --arabic-scale: 1.15; }
+
+html[data-arabic-font="scheherazade"] { --font-arabic: 'Scheherazade New', serif; }
+html[data-arabic-font="amiri"] { --font-arabic: 'Amiri', serif; }
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg-app);
+    color: var(--ink);
+    font-family: var(--font-bn-ui);
+    transition: background-color 0.4s var(--ease-smooth), color 0.3s var(--ease-smooth);
+  }
+
+  html[lang="en"] body {
+    font-family: var(--font-en-ui);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  background: radial-gradient(ellipse at 54% 26%, rgba(19, 86, 68, 0.56) 0%, rgba(7, 25, 20, 0.94) 58%, #040D0B 100%);
+}
+
+html[data-theme="light"] .app-shell {
+  background: radial-gradient(ellipse at 54% 20%, rgba(255, 247, 222, 0.95) 0%, rgba(243, 234, 211, 0.96) 54%, #E3DAC6 100%);
+}
+
+/* Slow Rotating Sacred Celestial Astrolabe */
+.celestial-ring {
+  position: absolute;
+  top: 50%;
+  left: calc(50% + (var(--rail-w) / 2));
+  width: min(640px, 68vw);
+  height: min(640px, 68vw);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--astrolabe-opacity);
+  color: var(--astrolabe-color);
+  animation: spinSlow 76s linear infinite;
+}
+
+.celestial-ring.reverse {
+  width: min(460px, 50vw);
+  height: min(460px, 50vw);
+  opacity: calc(var(--astrolabe-opacity) * 0.85);
+  animation: spinSlowRev 52s linear infinite;
+}
+
+@media (max-width: 1023px) {
+  .celestial-ring {
+    left: 50%;
+  }
+}
+
+@keyframes spinSlow {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes spinSlowRev {
+  from { transform: translate(-50%, -50%) rotate(360deg); }
+  to { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+@keyframes calmFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+
+.card-float-idle {
+  animation: calmFloat 6.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.card-float-idle:hover,
+.card-float-idle:focus-within,
+.card-float-idle:active,
+.card-float-paused {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celestial-ring,
+  .celestial-ring.reverse,
+  .card-float-idle {
+    animation: none !important;
+  }
+}
+
+/* Responsive Card Sizing — Content-First Zen UX (85–90% Reading Space) */
+.card-stack-wrap {
+  position: relative;
+  width: min(680px, 100%);
+  height: min(820px, calc(100% - 8px));
+  flex-shrink: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (max-width: 1023px) {
+  .card-stack-wrap {
+    width: min(580px, 100%);
+    height: calc(100% - 8px);
+  }
+}
+
+@media (max-width: 767px) {
+  .card-stack-wrap {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.ilm-card {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-card);
+  background: var(--card-grad);
+  box-shadow: var(--card-shadow);
+  border: 1px solid var(--gold-border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  touch-action: pan-y;
+  transition: box-shadow 0.28s var(--ease-smooth), border-color 0.28s var(--ease-smooth);
+}
+
+.ilm-card:hover {
+  box-shadow: var(--card-shadow-hover);
+  border-color: rgba(226, 186, 102, 0.40);
+}
+
+.ilm-card-ghost {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  background: var(--card-grad);
+  border: 1px solid var(--gold-border-soft);
+  pointer-events: none;
+}
+
+.ilm-card-ghost.g1 {
+  transform: translate3d(0, 12px, 0) scale(0.965);
+  opacity: 0.44;
+  z-index: 1;
+}
+
+.ilm-card-ghost.g2 {
+  transform: translate3d(0, 22px, 0) scale(0.93);
+  opacity: 0.20;
+  z-index: 0;
+}
+
+/* Flexbox Non-Clipping Center Scroll Rule */
+.card-center {
+  position: relative;
+  z-index: 4;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 42px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(226, 186, 102, 0.22) transparent;
+}
+
+@media (max-width: 767px) {
+  .card-center {
+    padding: 14px 20px 18px;
+  }
+}
+
+.card-center::-webkit-scrollbar,
+.subtle-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.card-center::-webkit-scrollbar-track,
+.subtle-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.card-center::-webkit-scrollbar-thumb,
+.subtle-scroll::-webkit-scrollbar-thumb {
+  background: rgba(226, 186, 102, 0.22);
+  border-radius: 999px;
+}
+
+.subtle-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(226, 186, 102, 0.22) transparent;
+}
+
+.card-center-inner {
+  margin: auto 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.card-arabic {
+  font-family: var(--font-arabic);
+  font-size: calc(clamp(1.78rem, 2.35vw, 2.28rem) * var(--arabic-scale));
+  line-height: 1.82;
+  direction: rtl;
+  color: var(--ink);
+  text-shadow: 0 2px 24px rgba(226, 186, 102, 0.14);
+  margin: 0;
+  padding: 0 4px;
+}
+
+html[data-arabic-font="scheherazade"] .card-arabic {
+  line-height: 2.02;
+  font-size: calc(clamp(1.92rem, 2.55vw, 2.52rem) * var(--arabic-scale));
+}
+
+html[data-theme="light"] .card-arabic {
+  text-shadow: none;
+  color: #102A21;
+}
+
+.card-meaning {
+  margin: 0;
+  font-family: var(--font-bn-serif);
+  font-size: clamp(1.06rem, 1.35vw, 1.24rem);
+  line-height: 1.75;
+  color: var(--ink);
+  transition: filter 0.28s var(--ease-smooth), opacity 0.28s var(--ease-smooth);
+}
+
+html[lang="en"] .card-meaning {
+  font-family: var(--font-en-serif);
+  font-size: clamp(1.18rem, 1.55vw, 1.4rem);
+  line-height: 1.55;
+}
+
+.card-meaning.hadith-hero {
+  font-size: clamp(1.26rem, 1.7vw, 1.58rem);
+  line-height: 1.68;
+  font-weight: 500;
+}
+
+.recall-blur {
+  filter: blur(8px);
+  opacity: 0.55;
+  user-select: none;
+}
+
+.action-virtues-btn {
+  background: linear-gradient(135deg, #E6C16E 0%, #BD8E36 100%);
+  color: #091612;
+  box-shadow: 0 10px 24px -10px rgba(226, 186, 102, 0.55);
+}
+
+html[data-theme="light"] .action-virtues-btn {
+  background: linear-gradient(135deg, #136B52 0%, #093E2F 100%);
+  color: #FBF7EE;
+  box-shadow: 0 10px 24px -10px rgba(14, 90, 69, 0.42);
+}
+
+.cat-badge-dua {
+  background: var(--cat-dua-bg);
+  color: var(--cat-dua-ink);
+}
+
+.cat-badge-ayah {
+  background: var(--cat-ayah-bg);
+  color: var(--cat-ayah-ink);
+}
+
+.cat-badge-hadith {
+  background: var(--cat-hadith-bg);
+  color: var(--cat-hadith-ink);
+}
+
+.card-watermark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 1;
+  font-family: 'Amiri', serif;
+  font-size: clamp(3.4rem, 7vw, 5.4rem);
+  color: var(--gold);
+  opacity: 0.045;
+  user-select: none;
+  transform: rotate(-10deg);
+}
+
+html[data-theme="light"] .card-watermark {
+  color: var(--emerald);
+  opacity: 0.045;
+}
+
+.card-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-style: solid;
+  border-width: 0;
+  border-color: var(--gold-border);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.card-corner.tl { top: 14px; left: 14px; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 10px; }
+.card-corner.tr { top: 14px; right: 14px; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 10px; }
+.card-corner.bl { bottom: 14px; left: 14px; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 10px; }
+.card-corner.br { bottom: 14px; right: 14px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 10px; }
+
+.bismillah-glow {
+  text-shadow: 0 0 38px rgba(226, 186, 102, 0.42), 0 0 12px rgba(56, 201, 152, 0.2);
+}
+
+html[data-theme="light"] .bismillah-glow {
+  text-shadow: 0 2px 18px rgba(158, 112, 31, 0.2);
+}
+
+/* Safe area padding helper for mobile bottom dock */
+.pb-safe {
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}

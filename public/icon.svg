@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#136F54" />
+      <stop offset="100%" stop-color="#093B2D" />
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E8C97A" />
+      <stop offset="50%" stop-color="#C99A3B" />
+      <stop offset="100%" stop-color="#A87A24" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="28" y="28" width="456" height="456" rx="90" fill="none" stroke="url(#gold)" stroke-opacity="0.35" stroke-width="3" />
+  <!-- 8-point Rub el Hizb geometric emblem -->
+  <g transform="translate(256 256)">
+    <rect x="-112" y="-112" width="224" height="224" rx="18" fill="none" stroke="url(#gold)" stroke-width="10" />
+    <rect x="-112" y="-112" width="224" height="224" rx="18" transform="rotate(45)" fill="none" stroke="url(#gold)" stroke-width="10" />
+    <circle cx="0" cy="0" r="76" fill="#0B4635" stroke="url(#gold)" stroke-width="3" stroke-opacity="0.6" />
+    <!-- Subtle crescent inside center -->
+    <path d="M 16 -46 A 48 48 0 1 0 16 46 A 38 38 0 1 1 16 -46 Z" fill="url(#gold)" transform="translate(8 0)" />
+    <!-- 8-point tiny star -->
+    <circle cx="24" cy="-6" r="7" fill="#F3DEA0" />
+  </g>
+</svg>
