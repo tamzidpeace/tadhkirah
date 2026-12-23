@@ -35,6 +35,8 @@ export interface UIStrings {
   removedToast: string;
   noArabicHadithBadge: string;
   kbdHint: string;
+  swipeNextHint: string;
+  swipePrevHint: string;
   shortcutsTitle: string;
   shortcutNav: string;
   shortcutVirtues: string;
@@ -133,6 +135,8 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     removedToast: 'তালিকা থেকে সরানো হয়েছে',
     noArabicHadithBadge: 'সহীহ হাদিস',
     kbdHint: 'কার্ড বদলান · ফজিলত · অনুশীলন · সংরক্ষণ',
+    swipeNextHint: 'পরের কার্ড',
+    swipePrevHint: 'আগের কার্ড',
     shortcutsTitle: 'কীবোর্ড শর্টকাট',
     shortcutNav: 'আগের / পরের কার্ড',
     shortcutVirtues: 'ফজিলত প্যানেল খুলুন/বন্ধ করুন',
@@ -230,6 +234,8 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     removedToast: 'Removed from saved list',
     noArabicHadithBadge: 'Authentic Hadith',
     kbdHint: 'Navigate · Virtues · Recall · Save',
+    swipeNextHint: 'Next',
+    swipePrevHint: 'Previous',
     shortcutsTitle: 'Keyboard Shortcuts',
     shortcutNav: 'Previous / Next card',
     shortcutVirtues: 'Toggle Virtues drawer',

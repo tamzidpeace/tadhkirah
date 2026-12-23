@@ -1,6 +1,6 @@
 # Tadhkirah — تَذْكِرَة — তাযকিরাহ
 
-![Version](https://img.shields.io/badge/version-v0.1.0--beta.1-E2BA66?style=flat-square)
+![Version](https://img.shields.io/badge/version-v0.1.0--beta.2-E2BA66?style=flat-square)
 ![Status](https://img.shields.io/badge/status-beta-0E5A45?style=flat-square)
 ![Offline](https://img.shields.io/badge/offline-100%25%20PWA-38C998?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
@@ -9,7 +9,7 @@ An open-source, **100% offline-first**, ad-free, tracker-free Islamic micro-ilm 
 
 > **Live Beta PWA:** https://tamzidpeace.github.io/tadhkirah/
 >
-> *Note: Tadhkirah is currently in **Beta (`v0.1.0-beta.1`)** while testing PWA UX, offline caching, and content accuracy across mobile and desktop devices.*
+> *Note: Tadhkirah is currently in **Beta (`v0.1.0-beta.2`)** while testing PWA UX, offline caching, and content accuracy across mobile and desktop devices.*
 
 ---
 
@@ -82,6 +82,7 @@ VITE_BASE_PATH=/tadhkirah/ npm run build
 
 ## Roadmap
 
+- [x] **v0.1.0-beta.2:** Smooth Tinder-style 1:1 swipe physics & live stacked card reveal
 - [x] **v0.1.0-beta.1:** Responsive Offline PWA (Mobile, Tablet, Laptop, Desktop) deployed on GitHub Pages
 - [ ] Beta feedback, card verification, and UX refinement
 - [ ] **Phase 5:** Native Android APK via Capacitor + Native `4×2` & `2×2` Home Screen Widgets reading synced `CapacitorStorage`

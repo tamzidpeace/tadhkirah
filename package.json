@@ -1,7 +1,7 @@
 {
   "name": "tadhkirah",
   "private": true,
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "Tadhkirah (تَذْكِرَة — তাযকিরাহ) — Ad-free, offline-first Islamic micro-ilm card app for daily Duas, Quranic Ayahs, and Authentic Hadiths.",
   "type": "module",
   "scripts": {
