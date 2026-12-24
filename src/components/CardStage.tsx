@@ -64,7 +64,6 @@ export function CardStage({
 
   const underScale = useTransform(dragX, [-200, 0, 200], [1, 0.95, 1]);
   const underY = useTransform(dragX, [-200, 0, 200], [0, 14, 0]);
-  const underOpacity = useTransform(dragX, [-200, 0, 200], [1, 0.72, 1]);
 
   if (!card) return null;
 
@@ -105,7 +104,7 @@ export function CardStage({
           {underCard && (
             <motion.div
               aria-hidden="true"
-              style={{ scale: underScale, y: underY, opacity: underOpacity }}
+              style={{ scale: underScale, y: underY }}
               className="pointer-events-none absolute inset-0 z-[2] h-full w-full will-change-transform"
             >
               <IlmCardSurface
@@ -129,6 +128,7 @@ export function CardStage({
               index={currentIndex}
               total={cards.length}
               direction={direction}
+              enterFrom={{ scale: underScale.get(), y: underY.get() }}
               language={language}
               showTransliteration={showTransliteration}
               recallMode={recallMode}

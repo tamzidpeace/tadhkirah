@@ -301,6 +301,8 @@ html[data-theme="light"] .app-shell {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  /* A scroll container ignores its parents' touch-action, so the swipe needs it here too */
+  touch-action: pan-y;
   display: flex;
   flex-direction: column;
   padding: 20px 42px 24px;

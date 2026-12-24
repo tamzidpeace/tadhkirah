@@ -1,5 +1,12 @@
-import { useState } from 'react';
-import { motion, useMotionValue, useMotionValueEvent, useTransform, type PanInfo } from 'framer-motion';
+import { useRef, useState } from 'react';
+import {
+  motion,
+  useIsPresent,
+  useMotionValue,
+  useMotionValueEvent,
+  useTransform,
+  type PanInfo,
+} from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,9 +21,7 @@ import {
 import { DHIKR_LIST } from '../data/dhikr';
 import { UI_STRINGS, getCategoryLabel, getGradeLabel } from '../i18n/ui';
 import type { IlmCardData, Language, MemorizeStatus } from '../types/tadhkirah';
-
-const SWIPE_OFFSET = 65;
-const SWIPE_VELOCITY = 320;
+import { getSwipeDirection } from '../utils/swipe';
 
 interface IlmCardSurfaceProps {
   card: IlmCardData;
@@ -266,6 +271,8 @@ interface IlmCardProps {
   index: number;
   total: number;
   direction: number;
+  /** Pose of the preview card this one replaces, so the hand-off has no jump */
+  enterFrom: { scale: number; y: number };
   language: Language;
   showTransliteration: boolean;
   recallMode: boolean;
@@ -280,26 +287,16 @@ interface IlmCardProps {
 }
 
 const cardVariants = {
-  initial: {
-    scale: 0.95,
-    y: 14,
-    opacity: 0.78,
-    x: 0,
-    rotate: 0,
-  },
   animate: {
     scale: 1,
     y: 0,
-    opacity: 1,
     x: 0,
-    rotate: 0,
     transition: { type: 'spring' as const, stiffness: 360, damping: 30 },
   },
+  // Fully off-screen on any width; the spring picks up the finger's release velocity
   exit: (dir: number) => ({
-    x: dir >= 0 ? -480 : 480,
-    rotate: dir >= 0 ? -18 : 18,
-    opacity: 0,
-    transition: { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const },
+    x: (dir >= 0 ? -1 : 1) * (window.innerWidth / 2 + 400),
+    transition: { type: 'spring' as const, stiffness: 170, damping: 26, restDelta: 20, restSpeed: 200 },
   }),
 };
 
@@ -308,6 +305,7 @@ export function IlmCard({
   index,
   total,
   direction,
+  enterFrom,
   language,
   showTransliteration,
   recallMode,
@@ -323,13 +321,14 @@ export function IlmCard({
   const t = UI_STRINGS[language];
   const [revealed, setRevealed] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [isExiting, setIsExiting] = useState(false);
+  const isPresent = useIsPresent();
+  const draggedRef = useRef(false);
 
   // Per-card MotionValue so an exiting card flies off cleanly while the next card enters at x: 0
   const dragX = useMotionValue(0);
 
   useMotionValueEvent(dragX, 'change', (latest) => {
-    if (!isExiting) {
+    if (isPresent) {
       onDragProgress?.(latest);
     }
   });
@@ -339,33 +338,42 @@ export function IlmCard({
   const leftIndicatorOpacity = useTransform(dragX, [-110, -28], [1, 0]);
   const rightIndicatorOpacity = useTransform(dragX, [28, 110], [0, 1]);
 
-  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+  const handleDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     setIsDragging(false);
-    if (info.offset.x < -SWIPE_OFFSET || info.velocity.x < -SWIPE_VELOCITY) {
-      setIsExiting(true);
-      onSwipeNext();
-    } else if (info.offset.x > SWIPE_OFFSET || info.velocity.x > SWIPE_VELOCITY) {
-      setIsExiting(true);
-      onSwipePrev();
-    } else {
-      onDragProgress?.(0);
-    }
+    // pointercancel means the browser took over (vertical scroll), not a swipe
+    if (event.type === 'pointercancel') return;
+    const swipe = getSwipeDirection(info.offset.x, info.velocity.x);
+    if (swipe === 'next') onSwipeNext();
+    else if (swipe === 'prev') onSwipePrev();
   };
 
   return (
     <motion.div
       custom={direction}
       variants={cardVariants}
-      initial="initial"
+      initial={enterFrom}
       animate="animate"
       exit="exit"
       style={{ x: dragX, rotate, transformOrigin: '50% 85%' }}
       drag="x"
       dragDirectionLock
       dragSnapToOrigin
-      onDragStart={() => setIsDragging(true)}
+      dragTransition={{ bounceStiffness: 420, bounceDamping: 32 }}
+      onPointerDownCapture={() => {
+        draggedRef.current = false;
+      }}
+      onDragStart={() => {
+        draggedRef.current = true;
+        setIsDragging(true);
+      }}
       onDragEnd={handleDragEnd}
-      className="absolute inset-0 z-[3] h-full w-full will-change-transform"
+      // A drag that starts on a button must not also click it on release
+      onClickCapture={(e) => {
+        if (draggedRef.current && e.detail > 0) e.stopPropagation();
+      }}
+      className={`absolute inset-0 h-full w-full will-change-transform ${
+        isPresent ? 'z-[3]' : 'pointer-events-none z-[4]'
+      }`}
     >
       {/* Subtle swipe direction badges during drag */}
       <motion.div
