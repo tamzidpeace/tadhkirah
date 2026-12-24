@@ -16,12 +16,13 @@ import {
   Clock,
   Eye,
   EyeOff,
+  Rotate3d,
   Share2,
 } from 'lucide-react';
-import { DHIKR_LIST } from '../data/dhikr';
-import { UI_STRINGS, getCategoryLabel, getGradeLabel } from '../i18n/ui';
+import { UI_STRINGS, formatNumber, getCategoryLabel, getGradeLabel } from '../i18n/ui';
 import type { IlmCardData, Language, MemorizeStatus } from '../types/tadhkirah';
 import { getSwipeDirection } from '../utils/swipe';
+import { Card3D } from './Card3D';
 
 interface IlmCardSurfaceProps {
   card: IlmCardData;
@@ -39,6 +40,7 @@ interface IlmCardSurfaceProps {
   onToggleRecall?: () => void;
   onOpenVirtues?: () => void;
   onShare?: () => void;
+  onRotate?: () => void;
 }
 
 export function IlmCardSurface({
@@ -57,10 +59,10 @@ export function IlmCardSurface({
   onToggleRecall,
   onOpenVirtues,
   onShare,
+  onRotate,
 }: IlmCardSurfaceProps) {
   const t = UI_STRINGS[language];
   const isBlurred = recallMode && !revealed && !isPreview;
-  const watermark = DHIKR_LIST[index % DHIKR_LIST.length].arabic;
 
   const catBadgeClass =
     card.category === 'dua'
@@ -77,26 +79,24 @@ export function IlmCardSurface({
           : `card-float-idle ${isDragging ? 'card-float-paused cursor-grabbing' : 'cursor-grab'}`
       }`}
     >
-      {/* Ornamental corner brackets */}
-      <span className="card-corner tl" aria-hidden="true" />
-      <span className="card-corner tr" aria-hidden="true" />
-      <span className="card-corner bl" aria-hidden="true" />
-      <span className="card-corner br" aria-hidden="true" />
-
-      {/* Subtle Arabic Dhikr watermark */}
-      <div className="card-watermark" aria-hidden="true">
-        {watermark}
+      <div className="relative flex min-h-0 flex-1 flex-col">
+      {/* Mihrab niche: the header sits in its spandrels, the reading text inside it */}
+      <div className="card-niche" aria-hidden="true">
+        <svg viewBox="0 0 100 104" preserveAspectRatio="none">
+          <path d="M0 104V92C0 74 10 68 26 64C40 60 46 40 50 10C54 40 60 60 74 64C90 68 100 74 100 92V104" />
+        </svg>
+        <div />
       </div>
 
       {/* Minimal Card Header */}
-      <div className="relative z-10 flex shrink-0 items-center justify-between gap-2 px-5 pt-4 pb-2 sm:px-7 sm:pt-5">
+      <div className="relative z-10 flex shrink-0 items-center justify-between gap-2 px-5 pt-5 sm:px-6">
         <div className="flex items-center gap-2 text-xs font-semibold">
           <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 ${catBadgeClass}`}>
             <span className="h-1.5 w-1.5 rounded-full bg-current" />
             {getCategoryLabel(card.category, language)}
           </span>
           <span style={{ color: 'var(--ink-muted)' }}>
-            {index + 1} / {total}
+            {formatNumber(index + 1, language)}/{formatNumber(total, language)}
           </span>
         </div>
 
@@ -111,7 +111,7 @@ export function IlmCardSurface({
                 ? t.learning
                 : t.save
           }
-          className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition hover:brightness-110 active:scale-95"
+          className="-my-1 inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition hover:brightness-110 active:scale-95"
           style={{
             background:
               bookmarkStatus === 'memorized'
@@ -147,6 +147,8 @@ export function IlmCardSurface({
         </button>
       </div>
 
+      <h2 className="card-title">{card.title[language]}</h2>
+
       {/* Non-Clipping Vertically Centered Reading Core */}
       <div className="card-center">
         <div className="card-center-inner">
@@ -169,7 +171,7 @@ export function IlmCardSurface({
 
           {card.transliteration && showTransliteration && (
             <p
-              className={`m-0 max-w-[56ch] text-[0.94rem] leading-relaxed italic transition ${isBlurred ? 'recall-blur' : ''}`}
+              className={`m-0 max-w-[56ch] text-[0.94rem] leading-relaxed transition ${language === 'en' ? 'italic' : ''} ${isBlurred ? 'recall-blur' : ''}`}
               style={{ color: 'var(--emerald)' }}
             >
               {card.transliteration[language]}
@@ -214,10 +216,12 @@ export function IlmCardSurface({
         </div>
       </div>
 
-      {/* Essential 3-Action Card Footer */}
+      </div>
+
+      {/* Labelled actions, equal in weight so the text stays the loudest thing */}
       <div
-        className="relative z-10 flex shrink-0 items-center justify-between gap-3 border-t px-5 pt-3 pb-4 sm:px-6 sm:pb-5"
-        style={{ borderColor: 'var(--border-subtle)' }}
+        className="relative z-10 grid shrink-0 grid-cols-4 gap-1 sm:gap-2 border-t p-2 sm:p-3"
+        style={{ borderColor: 'var(--gold-border-soft)' }}
       >
         <button
           type="button"
@@ -226,23 +230,20 @@ export function IlmCardSurface({
           aria-label={t.recallToggle}
           aria-pressed={recallMode}
           title={`${t.recallToggle} (R)`}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border transition hover:brightness-110 active:scale-95"
-          style={{
-            background: recallMode ? 'var(--bg-gold-soft)' : 'rgba(255,255,255,0.04)',
-            borderColor: recallMode ? 'var(--gold-border)' : 'var(--border-subtle)',
-            color: recallMode ? 'var(--gold-bright)' : 'var(--ink-secondary)',
-          }}
+          className="card-action"
         >
-          {recallMode ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+          {recallMode ? <EyeOff /> : <Eye />}
+          <span>{t.recallShort}</span>
         </button>
 
         <button
           type="button"
           tabIndex={isPreview ? -1 : undefined}
           onClick={onOpenVirtues}
-          className="action-virtues-btn inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[14px] text-sm font-bold transition hover:brightness-105 active:scale-[0.98]"
+          title={`${t.virtues} (V)`}
+          className="card-action card-action-main"
         >
-          <BookOpen className="h-4 w-4" />
+          <BookOpen />
           <span>{t.virtues}</span>
         </button>
 
@@ -250,16 +251,20 @@ export function IlmCardSurface({
           type="button"
           tabIndex={isPreview ? -1 : undefined}
           onClick={onShare}
-          aria-label={t.share}
-          title={t.share}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] border transition hover:brightness-110 active:scale-95"
-          style={{
-            background: 'rgba(255,255,255,0.04)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--ink-secondary)',
-          }}
+          className="card-action"
         >
-          <Share2 className="h-[18px] w-[18px]" />
+          <Share2 />
+          <span>{t.share}</span>
+        </button>
+
+        <button
+          type="button"
+          tabIndex={isPreview ? -1 : undefined}
+          onClick={onRotate}
+          className="card-action"
+        >
+          <Rotate3d />
+          <span>{t.rotate}</span>
         </button>
       </div>
     </div>
@@ -284,6 +289,8 @@ interface IlmCardProps {
   onToggleRecall: () => void;
   onOpenVirtues: () => void;
   onShare: () => void;
+  rotating: boolean;
+  onRotate: () => void;
 }
 
 const cardVariants = {
@@ -317,6 +324,8 @@ export function IlmCard({
   onToggleRecall,
   onOpenVirtues,
   onShare,
+  rotating,
+  onRotate,
 }: IlmCardProps) {
   const t = UI_STRINGS[language];
   const [revealed, setRevealed] = useState(false);
@@ -355,7 +364,7 @@ export function IlmCard({
       animate="animate"
       exit="exit"
       style={{ x: dragX, rotate, transformOrigin: '50% 85%' }}
-      drag="x"
+      drag={rotating ? false : 'x'}
       dragDirectionLock
       dragSnapToOrigin
       dragTransition={{ bounceStiffness: 420, bounceDamping: 32 }}
@@ -404,25 +413,28 @@ export function IlmCard({
         <span>{t.swipePrevHint}</span>
       </motion.div>
 
-      <IlmCardSurface
-        card={card}
-        index={index}
-        total={total}
-        language={language}
-        showTransliteration={showTransliteration}
-        recallMode={recallMode}
-        revealed={revealed}
-        bookmarkStatus={bookmarkStatus}
-        isDragging={isDragging}
-        onToggleReveal={() => setRevealed((r) => !r)}
-        onToggleBookmark={onToggleBookmark}
-        onToggleRecall={() => {
-          setRevealed(false);
-          onToggleRecall();
-        }}
-        onOpenVirtues={onOpenVirtues}
-        onShare={onShare}
-      />
+      <Card3D active={rotating} language={language}>
+        <IlmCardSurface
+          card={card}
+          index={index}
+          total={total}
+          language={language}
+          showTransliteration={showTransliteration}
+          recallMode={recallMode}
+          revealed={revealed}
+          bookmarkStatus={bookmarkStatus}
+          isDragging={isDragging}
+          onToggleReveal={() => setRevealed((r) => !r)}
+          onToggleBookmark={onToggleBookmark}
+          onToggleRecall={() => {
+            setRevealed(false);
+            onToggleRecall();
+          }}
+          onOpenVirtues={onOpenVirtues}
+          onShare={onShare}
+          onRotate={onRotate}
+        />
+      </Card3D>
     </motion.div>
   );
 }

@@ -1,5 +1,5 @@
 import { Bookmark, Keyboard, Layers, LayoutGrid, Settings, Sparkles } from 'lucide-react';
-import { UI_STRINGS } from '../i18n/ui';
+import { UI_STRINGS, formatNumber } from '../i18n/ui';
 import type { AppTab, Language } from '../types/tadhkirah';
 import { BrandMark } from './BrandMark';
 
@@ -60,7 +60,7 @@ export function Navigation({
                 onClick={() => onSelectTab(item.id)}
                 aria-current={active ? 'page' : undefined}
                 title={item.label}
-                className="relative flex w-[60px] flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-[11px] font-medium transition"
+                className="relative flex w-[60px] flex-col items-center justify-center gap-1 rounded-2xl py-2.5 text-xs font-medium transition"
                 style={{
                   color: active ? 'var(--gold-bright)' : 'var(--ink-muted)',
                   background: active ? 'var(--bg-gold-soft)' : 'transparent',
@@ -71,10 +71,10 @@ export function Navigation({
                 <span className="leading-none">{item.label}</span>
                 {item.badge !== undefined && (
                   <span
-                    className="absolute top-1.5 right-2 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-bold"
-                    style={{ background: 'var(--gold)', color: '#091612' }}
+                    className="absolute top-1.5 right-2 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold"
+                    style={{ background: 'var(--gold)', color: 'var(--bg-app)' }}
                   >
-                    {item.badge}
+                    {formatNumber(item.badge, language)}
                   </span>
                 )}
               </button>
@@ -119,7 +119,7 @@ export function Navigation({
         className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-3 lg:hidden"
       >
         <div
-          className="pointer-events-auto flex h-[54px] w-full max-w-[420px] items-center justify-around rounded-2xl px-2 backdrop-blur-xl"
+          className="pointer-events-auto flex h-[62px] w-full max-w-[420px] items-center justify-around rounded-2xl px-2 backdrop-blur-xl"
           style={{
             background: 'var(--bg-dock)',
             boxShadow: 'var(--shadow-dock)',
@@ -134,20 +134,20 @@ export function Navigation({
                 type="button"
                 onClick={() => onSelectTab(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className="relative flex h-10 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-medium transition active:scale-95"
+                className="relative flex h-[50px] flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium transition active:scale-95"
                 style={{
                   color: active ? 'var(--gold-bright)' : 'var(--ink-muted)',
                   background: active ? 'var(--bg-gold-soft)' : 'transparent',
                 }}
               >
-                <Icon className="h-[17px] w-[17px]" strokeWidth={active ? 2.2 : 1.8} />
+                <Icon className="h-5 w-5" strokeWidth={active ? 2.2 : 1.8} />
                 <span className="leading-none">{item.label}</span>
                 {item.badge !== undefined && (
                   <span
-                    className="absolute top-0.5 right-3 grid h-3.5 min-w-3.5 place-items-center rounded-full px-1 text-[8px] font-bold"
-                    style={{ background: 'var(--gold)', color: '#091612' }}
+                    className="absolute top-0.5 right-3 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] font-bold"
+                    style={{ background: 'var(--gold)', color: 'var(--bg-app)' }}
                   >
-                    {item.badge}
+                    {formatNumber(item.badge, language)}
                   </span>
                 )}
               </button>

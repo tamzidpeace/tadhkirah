@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
 import { DECKS } from '../data/decks';
 import { UI_STRINGS } from '../i18n/ui';
 import type { AppTab, CategoryFilter, Language } from '../types/tadhkirah';
@@ -27,37 +26,7 @@ export function TopBar({
   onGoHome,
 }: TopBarProps) {
   const t = UI_STRINGS[language];
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-
   const activeDeck = activeDeckId ? DECKS.find((d) => d.id === activeDeckId) : null;
-
-  const filterLabel =
-    categoryFilter === 'all'
-      ? t.filterAll
-      : categoryFilter === 'dua'
-        ? t.filterDua
-        : categoryFilter === 'ayah'
-          ? t.filterAyah
-          : t.filterHadith;
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onDocClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMenuOpen(false);
-    };
-    document.addEventListener('mousedown', onDocClick);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDocClick);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [menuOpen]);
 
   const filterOptions: Array<{ id: CategoryFilter; label: string }> = [
     { id: 'all', label: t.filterAll },
@@ -67,7 +36,7 @@ export function TopBar({
   ];
 
   return (
-    <header className="relative z-20 flex h-12 shrink-0 items-center justify-between px-4 sm:px-6 lg:h-14 lg:px-7">
+    <header className="relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6 lg:px-7">
       <button
         type="button"
         onClick={onGoHome}
@@ -93,88 +62,35 @@ export function TopBar({
         </span>
       </button>
 
-      <div className="flex items-center gap-2">
-        {activeTab === 'cards' && activeDeck && (
-          <button
-            type="button"
-            onClick={onClearDeck}
-            className="inline-flex h-8 max-w-[160px] items-center gap-1.5 rounded-full px-3 text-xs font-medium transition hover:brightness-110 sm:max-w-[220px]"
-            style={{
-              background: 'var(--bg-gold-soft)',
-              color: 'var(--gold-bright)',
-              border: '1px solid var(--gold-border)',
-            }}
-            title={t.clearDeck}
-          >
-            <span className="truncate">{activeDeck.title[language]}</span>
-            <X className="h-3.5 w-3.5 shrink-0" />
-          </button>
-        )}
-
-        {activeTab === 'cards' && !activeDeck && (
-          <div ref={menuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((o) => !o)}
-              aria-expanded={menuOpen}
-              aria-haspopup="listbox"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold backdrop-blur-md transition hover:brightness-110"
-              style={{
-                background: 'var(--bg-surface)',
-                color: 'var(--ink)',
-                border: '1px solid var(--gold-border-soft)',
-              }}
-            >
-              <span>{filterLabel}</span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`}
-                style={{ color: 'var(--gold)' }}
-              />
+      {activeTab === 'cards' && (
+        <div className="chip-row order-last w-full lg:order-none lg:ml-auto lg:w-auto">
+          {activeDeck ? (
+            <button type="button" aria-pressed="true" onClick={onClearDeck} title={t.clearDeck} className="chip">
+              <span>{activeDeck.title[language]}</span>
+              <X className="h-4 w-4" aria-label={t.clearDeck} />
             </button>
-
-            {menuOpen && (
-              <div
-                role="listbox"
-                className="absolute right-0 mt-2 w-36 overflow-hidden rounded-2xl p-1.5 shadow-2xl backdrop-blur-xl"
-                style={{
-                  background: 'var(--bg-drawer)',
-                  border: '1px solid var(--gold-border-soft)',
-                }}
+          ) : (
+            filterOptions.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={categoryFilter === opt.id}
+                onClick={() => onSelectFilter(opt.id)}
+                className="chip flex-1 justify-center"
               >
-                {filterOptions.map((opt) => {
-                  const selected = categoryFilter === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      onClick={() => {
-                        onSelectFilter(opt.id);
-                        setMenuOpen(false);
-                      }}
-                      className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-medium transition"
-                      style={{
-                        background: selected ? 'var(--bg-gold-soft)' : 'transparent',
-                        color: selected ? 'var(--gold-bright)' : 'var(--ink-secondary)',
-                      }}
-                    >
-                      <span>{opt.label}</span>
-                      {selected && <span className="h-1.5 w-1.5 rounded-full" style={{ background: 'var(--gold)' }} />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
+                {opt.label}
+              </button>
+            ))
+          )}
+        </div>
+      )}
 
         <button
           type="button"
           onClick={onOpenSettings}
           aria-label={t.settingsTitle}
           title={t.settingsTitle}
-          className="grid h-8 w-8 place-items-center rounded-full backdrop-blur-md transition hover:brightness-110 lg:h-9 lg:w-9"
+          className="grid h-10 w-10 place-items-center rounded-full transition hover:brightness-110"
           style={{
             background: 'var(--bg-surface)',
             color: 'var(--ink-secondary)',
@@ -183,7 +99,6 @@ export function TopBar({
         >
           <SlidersHorizontal className="h-4 w-4" />
         </button>
-      </div>
     </header>
   );
 }

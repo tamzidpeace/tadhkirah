@@ -80,8 +80,8 @@ export function BismillahSplash({ visible, language, onDismiss }: BismillahSplas
             </p>
 
             <div className="flex flex-col items-center gap-4 pt-1">
-              <span className="font-['Cormorant_Garamond',serif] text-sm tracking-[0.22em] text-[#E2BA66]/80 uppercase">
-                Tadhkirah · تَذْكِرَة · তাযকিরাহ
+              <span className="font-['Cormorant_Garamond',serif] text-lg text-[#E2BA66]">
+                {language === 'bn' ? t.brandBn : t.appName}
               </span>
 
               <button
@@ -90,7 +90,7 @@ export function BismillahSplash({ visible, language, onDismiss }: BismillahSplas
                   e.stopPropagation();
                   onDismiss();
                 }}
-                className="action-virtues-btn rounded-full px-8 py-2.5 text-sm font-semibold tracking-wide transition hover:brightness-105 active:scale-95"
+                className="action-virtues-btn min-h-11 rounded-full px-8 py-2.5 text-sm font-semibold tracking-wide transition hover:brightness-105 active:scale-95"
               >
                 {t.splashStart}
               </button>

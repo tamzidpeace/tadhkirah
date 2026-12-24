@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Bookmark, BookmarkCheck, Clock, Eye, Trash2 } from 'lucide-react';
 import { CARDS } from '../data/cards';
-import { UI_STRINGS, getCategoryLabel } from '../i18n/ui';
+import { UI_STRINGS, formatNumber, getCategoryLabel } from '../i18n/ui';
 import type { BookmarkMap, Language, MemorizeStatus } from '../types/tadhkirah';
 
 interface MemorizeViewProps {
@@ -31,12 +31,6 @@ export function MemorizeView({
   const visibleCards =
     filter === 'all' ? savedCards : savedCards.filter((c) => bookmarks[c.id] === filter);
 
-  const pillStyle = (active: boolean) => ({
-    background: active ? 'var(--bg-gold-soft)' : 'var(--bg-surface)',
-    color: active ? 'var(--gold-bright)' : 'var(--ink-secondary)',
-    border: active ? '1px solid var(--gold-border)' : '1px solid var(--border-subtle)',
-  });
-
   return (
     <section className="subtle-scroll relative z-10 min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-28 sm:px-6 lg:px-10 lg:pb-10">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-5">
@@ -50,30 +44,30 @@ export function MemorizeView({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="chip-row">
             <button
               type="button"
               onClick={() => setFilter('all')}
-              className="rounded-full px-3.5 py-1.5 text-xs font-semibold transition"
-              style={pillStyle(filter === 'all')}
+              aria-pressed={filter === 'all'}
+              className="chip"
             >
-              {t.memAll} ({savedCards.length})
+              {t.memAll} {formatNumber(savedCards.length, language)}
             </button>
             <button
               type="button"
               onClick={() => setFilter('learning')}
-              className="rounded-full px-3.5 py-1.5 text-xs font-semibold transition"
-              style={pillStyle(filter === 'learning')}
+              aria-pressed={filter === 'learning'}
+              className="chip"
             >
-              {t.memLearning} ({learningCount})
+              {t.memLearning} {formatNumber(learningCount, language)}
             </button>
             <button
               type="button"
               onClick={() => setFilter('memorized')}
-              className="rounded-full px-3.5 py-1.5 text-xs font-semibold transition"
-              style={pillStyle(filter === 'memorized')}
+              aria-pressed={filter === 'memorized'}
+              className="chip"
             >
-              {t.memDone} ({memorizedCount})
+              {t.memDone} {formatNumber(memorizedCount, language)}
             </button>
           </div>
         </div>
@@ -154,7 +148,7 @@ export function MemorizeView({
                     <button
                       type="button"
                       onClick={() => onOpenInRecall(card.id)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition hover:brightness-110"
+                      className="inline-flex h-11 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-semibold transition hover:brightness-110"
                       style={{
                         background: 'var(--bg-gold-soft)',
                         color: 'var(--gold-bright)',
@@ -168,7 +162,7 @@ export function MemorizeView({
                     <button
                       type="button"
                       onClick={() => onSetStatus(card.id, isMemorized ? 'learning' : 'memorized')}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition hover:brightness-110"
+                      className="inline-flex h-11 items-center gap-1.5 rounded-xl px-3.5 text-[13px] font-semibold transition hover:brightness-110"
                       style={{
                         background: 'var(--bg-surface-alt)',
                         color: 'var(--ink)',
@@ -182,7 +176,7 @@ export function MemorizeView({
                       onClick={() => onRemove(card.id)}
                       aria-label={t.removeBookmark}
                       title={t.removeBookmark}
-                      className="ml-auto grid h-9 w-9 place-items-center rounded-xl transition hover:brightness-110"
+                      className="ml-auto grid h-11 w-11 place-items-center rounded-xl transition hover:brightness-110"
                       style={{ color: 'var(--ink-muted)', background: 'var(--bg-surface-alt)' }}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

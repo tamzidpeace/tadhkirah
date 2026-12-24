@@ -36,6 +36,8 @@ import {
   syncWidgetCard,
 } from './utils/storage';
 
+const SWIPE_HINT_KEY = 'tadhkirah_swipe_hint_v1';
+
 export default function App() {
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [bookmarks, setBookmarks] = useState<BookmarkMap>(() => loadBookmarks());
@@ -54,7 +56,7 @@ export default function App() {
   const [splashVisible, setSplashVisible] = useState(true);
   const [activeDhikrIndex, setActiveDhikrIndex] = useState(0);
 
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; undo?: () => void } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -68,10 +70,10 @@ export default function App() {
 
   const t = UI_STRINGS[settings.language];
 
-  const showToast = useCallback((message: string) => {
-    setToast(message);
+  const showToast = useCallback((message: string, undo?: () => void) => {
+    setToast({ message, undo });
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToast(null), 2200);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), undo ? 5000 : 2200);
   }, []);
 
   useEffect(() => {
@@ -145,44 +147,38 @@ export default function App() {
     void hapticLight();
   }, [filteredCards.length, settings.soundEnabled]);
 
-  const handleToggleBookmark = useCallback(() => {
-    if (!activeCard) return;
-    setBookmarks((prev) => {
-      const next = { ...prev };
-      const current = next[activeCard.id];
-      if (!current) {
-        next[activeCard.id] = 'learning';
-        showToast(t.savedToast);
-      } else if (current === 'learning') {
-        next[activeCard.id] = 'memorized';
-        showToast(t.memorizedToast);
-      } else {
-        delete next[activeCard.id];
-        showToast(t.removedToast);
-      }
-      return next;
-    });
-    sfx.click(settings.soundEnabled);
-    void hapticMedium();
-  }, [activeCard, settings.soundEnabled, showToast, t]);
-
-  const handleSetBookmarkStatus = useCallback(
-    (cardId: string, status: MemorizeStatus) => {
-      setBookmarks((prev) => ({ ...prev, [cardId]: status }));
-      showToast(status === 'memorized' ? t.memorizedToast : t.learningToast);
-      sfx.click(settings.soundEnabled);
-    },
-    [settings.soundEnabled, showToast, t],
-  );
-
   const handleRemoveBookmark = useCallback(
     (cardId: string) => {
+      const status = bookmarks[cardId];
       setBookmarks((prev) => {
         const next = { ...prev };
         delete next[cardId];
         return next;
       });
-      showToast(t.removedToast);
+      showToast(t.removedToast, () => setBookmarks((prev) => ({ ...prev, [cardId]: status })));
+      sfx.click(settings.soundEnabled);
+    },
+    [bookmarks, settings.soundEnabled, showToast, t],
+  );
+
+  const handleToggleBookmark = useCallback(() => {
+    if (!activeCard) return;
+    const id = activeCard.id;
+    const current = bookmarks[id];
+    if (current === 'memorized') {
+      handleRemoveBookmark(id);
+      return;
+    }
+    setBookmarks((prev) => ({ ...prev, [id]: current ? 'memorized' : 'learning' }));
+    showToast(current ? t.memorizedToast : t.savedToast);
+    sfx.click(settings.soundEnabled);
+    void hapticMedium();
+  }, [activeCard, bookmarks, handleRemoveBookmark, settings.soundEnabled, showToast, t]);
+
+  const handleSetBookmarkStatus = useCallback(
+    (cardId: string, status: MemorizeStatus) => {
+      setBookmarks((prev) => ({ ...prev, [cardId]: status }));
+      showToast(status === 'memorized' ? t.memorizedToast : t.learningToast);
       sfx.click(settings.soundEnabled);
     },
     [settings.soundEnabled, showToast, t],
@@ -202,9 +198,11 @@ export default function App() {
 
   const handleResetTasbih = useCallback(() => {
     const dhikr = DHIKR_LIST[activeDhikrIndex] ?? DHIKR_LIST[0];
+    const count = tasbihCounts[dhikr.id] ?? 0;
     setTasbihCounts((prev) => ({ ...prev, [dhikr.id]: 0 }));
+    showToast(t.tasbihResetToast, () => setTasbihCounts((prev) => ({ ...prev, [dhikr.id]: count })));
     sfx.switch(settings.soundEnabled);
-  }, [activeDhikrIndex, settings.soundEnabled]);
+  }, [activeDhikrIndex, settings.soundEnabled, showToast, t, tasbihCounts]);
 
   const handleSelectTab = useCallback(
     (tab: AppTab) => {
@@ -283,7 +281,12 @@ export default function App() {
       if (prev) sfx.welcome(settings.soundEnabled);
       return false;
     });
-  }, [settings.soundEnabled]);
+    // Touch screens have no arrow buttons, so say once how to change cards
+    if (window.matchMedia?.('(pointer: coarse)').matches && !localStorage.getItem(SWIPE_HINT_KEY)) {
+      localStorage.setItem(SWIPE_HINT_KEY, '1');
+      showToast(t.swipeHint);
+    }
+  }, [settings.soundEnabled, showToast, t]);
 
   // Global keyboard shortcuts (Desktop-friendly)
   useEffect(() => {
@@ -513,17 +516,32 @@ export default function App() {
           <motion.div
             role="status"
             aria-live="polite"
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: -14 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            className="pointer-events-none fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-2 text-xs font-semibold shadow-xl backdrop-blur-xl lg:bottom-7"
+            exit={{ opacity: 0, y: -10 }}
+            className={`fixed top-3 left-1/2 z-[60] flex min-h-11 w-max max-w-[92vw] -translate-x-1/2 items-center gap-3 rounded-full px-5 py-2 text-sm font-semibold shadow-xl ${
+              toast.undo ? '' : 'pointer-events-none'
+            }`}
             style={{
               background: 'var(--bg-drawer)',
               color: 'var(--gold-bright)',
               border: '1px solid var(--gold-border)',
             }}
           >
-            {toast}
+            <span>{toast.message}</span>
+            {toast.undo && (
+              <button
+                type="button"
+                onClick={() => {
+                  toast.undo?.();
+                  setToast(null);
+                }}
+                className="-my-2 min-h-11 px-1 underline underline-offset-4"
+                style={{ color: 'var(--emerald)' }}
+              >
+                {t.undo}
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

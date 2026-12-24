@@ -1,7 +1,5 @@
 import {
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   Compass,
   Heart,
   RotateCcw,
@@ -12,8 +10,9 @@ import {
 import { CARDS } from '../data/cards';
 import { DECKS } from '../data/decks';
 import { DHIKR_LIST } from '../data/dhikr';
-import { UI_STRINGS } from '../i18n/ui';
+import { UI_STRINGS, formatNumber } from '../i18n/ui';
 import type { DeckItem, Language, TasbihMap } from '../types/tadhkirah';
+import { TasbihRing } from './TasbihRing';
 
 interface DecksViewProps {
   language: Language;
@@ -56,7 +55,6 @@ export function DecksView({
   const dhikr = DHIKR_LIST[activeDhikrIndex] ?? DHIKR_LIST[0];
   const count = tasbihCounts[dhikr.id] ?? 0;
   const reached = count >= dhikr.target;
-  const progressPct = Math.min(100, (count / dhikr.target) * 100);
 
   return (
     <section className="subtle-scroll relative z-10 min-h-0 flex-1 overflow-y-auto px-4 pt-2 pb-28 sm:px-6 lg:px-10 lg:pb-10">
@@ -70,106 +68,75 @@ export function DecksView({
           </p>
         </div>
 
-        {/* Interactive Tasbih / Allah's Names Counter */}
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+        {/* Tasbih counter */}
         <div
-          className="relative overflow-hidden rounded-[26px] p-5 sm:p-7"
-          style={{
-            background: 'var(--card-grad)',
-            border: '1px solid var(--gold-border)',
-            boxShadow: 'var(--card-shadow)',
-          }}
+          className="flex min-w-0 flex-col items-center gap-5 rounded-[26px] p-5"
+          style={{ background: 'var(--card-grad)', border: '1px solid var(--gold-border)' }}
         >
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div>
-              <span className="text-[11px] font-bold tracking-wider uppercase" style={{ color: 'var(--gold)' }}>
-                {t.tasbihTitle}
-              </span>
-              <p className="m-0 mt-0.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
-                {t.tasbihSubtitle}
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5">
+          <div className="chip-row w-full" role="group" aria-label={t.tasbihTitle}>
+            {DHIKR_LIST.map((item, i) => (
               <button
+                key={item.id}
                 type="button"
-                aria-label="Previous dhikr"
-                onClick={() => onChangeDhikr((activeDhikrIndex - 1 + DHIKR_LIST.length) % DHIKR_LIST.length)}
-                className="grid h-8 w-8 place-items-center rounded-full border transition hover:brightness-110"
-                style={{ borderColor: 'var(--border-subtle)', color: 'var(--ink-secondary)' }}
+                aria-pressed={i === activeDhikrIndex}
+                onClick={(e) => {
+                  onChangeDhikr(i);
+                  e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+                }}
+                className="chip"
               >
-                <ChevronLeft className="h-4 w-4" />
+                {item.transliteration[language]}
               </button>
-              <button
-                type="button"
-                aria-label="Next dhikr"
-                onClick={() => onChangeDhikr((activeDhikrIndex + 1) % DHIKR_LIST.length)}
-                className="grid h-8 w-8 place-items-center rounded-full border transition hover:brightness-110"
-                style={{ borderColor: 'var(--border-subtle)', color: 'var(--ink-secondary)' }}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={onResetTasbih}
-                aria-label={t.tasbihReset}
-                title={t.tasbihReset}
-                className="grid h-8 w-8 place-items-center rounded-full border transition hover:brightness-110"
-                style={{ borderColor: 'var(--border-subtle)', color: 'var(--ink-muted)' }}
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </button>
-            </div>
+            ))}
           </div>
 
           <button
             type="button"
             onClick={onIncrementTasbih}
-            className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl px-4 py-6 text-center transition active:scale-[0.985]"
-            style={{
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid var(--gold-border-soft)',
-            }}
+            className="relative grid aspect-square w-full max-w-[300px] place-items-center rounded-full transition active:scale-[0.98]"
           >
-            <span
-              dir="rtl"
-              className="font-[Amiri,serif] text-4xl leading-relaxed sm:text-5xl"
-              style={{ color: 'var(--ink)' }}
-            >
-              {dhikr.arabic}
-            </span>
-            <span className="text-sm font-semibold" style={{ color: 'var(--emerald)' }}>
-              {dhikr.transliteration[language]}
-            </span>
-            <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-              {dhikr.meaning[language]}
-            </span>
-
-            <div className="mt-3 flex items-baseline gap-1.5">
-              <span className="text-3xl font-bold tabular-nums sm:text-4xl" style={{ color: reached ? 'var(--emerald)' : 'var(--gold-bright)' }}>
-                {count}
+            <TasbihRing count={count} target={dhikr.target} />
+            <span className="flex max-w-[210px] flex-col items-center gap-1">
+              <span
+                dir="rtl"
+                lang="ar"
+                className="font-[Amiri,serif] text-[1.7rem] leading-relaxed"
+                style={{ color: 'var(--ink)' }}
+              >
+                {dhikr.arabic}
               </span>
-              <span className="text-sm tabular-nums" style={{ color: 'var(--ink-muted)' }}>
-                / {dhikr.target}
+              <span
+                aria-live="polite"
+                className="text-5xl leading-tight font-semibold tabular-nums"
+                style={{ color: reached ? 'var(--emerald)' : 'var(--gold-bright)' }}
+              >
+                {formatNumber(count, language)}
               </span>
-            </div>
-
-            <div className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full" style={{ background: 'rgba(255,255,255,0.08)' }}>
-              <div
-                className="h-full rounded-full transition-all duration-200"
-                style={{
-                  width: `${progressPct}%`,
-                  background: reached ? 'var(--emerald)' : 'var(--gold)',
-                }}
-              />
-            </div>
-
-            <span className="mt-1 text-[11px] font-medium" style={{ color: reached ? 'var(--emerald)' : 'var(--ink-muted)' }}>
-              {reached ? t.tasbihTargetReached : t.tasbihTapHint}
+              <span className="text-sm" style={{ color: 'var(--ink-muted)' }}>
+                /{formatNumber(dhikr.target, language)}
+              </span>
             </span>
           </button>
+
+          <div className="flex w-full items-center justify-between gap-3">
+            <div>
+              <p className="m-0 text-[15px]" style={{ color: 'var(--ink)' }}>
+                {dhikr.meaning[language]}
+              </p>
+              <p className="m-0 mt-0.5 text-[13px]" style={{ color: reached ? 'var(--emerald)' : 'var(--ink-muted)' }}>
+                {reached ? t.tasbihTargetReached : t.tasbihTapHint}
+              </p>
+            </div>
+            <button type="button" onClick={onResetTasbih} disabled={count === 0} className="chip disabled:opacity-40">
+              <RotateCcw className="h-4 w-4" />
+              {t.tasbihReset}
+            </button>
+          </div>
         </div>
 
-        {/* Curated Decks Grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Curated decks */}
+        <div className="flex flex-col gap-2.5">
           {DECKS.map((deck) => {
             const deckCount = CARDS.filter((c) => c.deckIds.includes(deck.id)).length;
             const accentBg =
@@ -190,37 +157,32 @@ export function DecksView({
                 key={deck.id}
                 type="button"
                 onClick={() => onSelectDeck(deck.id)}
-                className="group flex flex-col items-start gap-3 rounded-3xl p-5 text-left backdrop-blur-md transition hover:-translate-y-0.5 hover:brightness-105 active:scale-[0.99]"
-                style={{
-                  background: 'var(--bg-surface)',
-                  border: '1px solid var(--gold-border-soft)',
-                }}
+                className="flex min-h-[76px] items-center gap-4 rounded-2xl px-4 py-3 text-left transition hover:brightness-110 active:scale-[0.99]"
+                style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
               >
-                <div className="flex w-full items-center justify-between">
-                  <span
-                    className="grid h-11 w-11 place-items-center rounded-2xl"
-                    style={{ background: accentBg, color: accentInk }}
-                  >
-                    <DeckIcon icon={deck.icon} />
-                  </span>
-                  <span
-                    className="rounded-full px-2.5 py-1 text-[11px] font-semibold"
-                    style={{ background: 'var(--bg-surface-alt)', color: 'var(--ink-secondary)' }}
-                  >
-                    {deckCount} {t.cardsCountSuffix}
-                  </span>
-                </div>
-                <div>
-                  <h2 className="m-0 text-base font-semibold" style={{ color: 'var(--ink)' }}>
+                <span
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full"
+                  style={{ background: accentBg, color: accentInk }}
+                >
+                  <DeckIcon icon={deck.icon} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base font-semibold" style={{ color: 'var(--ink)' }}>
                     {deck.title[language]}
-                  </h2>
-                  <p className="m-0 mt-1 text-xs leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
+                  </span>
+                  <span className="mt-0.5 block text-[13px] leading-snug" style={{ color: 'var(--ink-muted)' }}>
                     {deck.subtitle[language]}
-                  </p>
-                </div>
+                  </span>
+                </span>
+                <span className="shrink-0 text-[13px]" style={{ color: 'var(--ink-secondary)' }}>
+                  {formatNumber(deckCount, language)}
+                  {language === 'en' && ' '}
+                  {t.cardsCountSuffix}
+                </span>
               </button>
             );
           })}
+        </div>
         </div>
       </div>
     </section>

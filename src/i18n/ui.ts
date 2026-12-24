@@ -97,6 +97,13 @@ export interface UIStrings {
   pwaManualNote: string;
   offlineBadge: string;
   close: string;
+  recallShort: string;
+  undo: string;
+  rotate: string;
+  rotateHint: string;
+  rotateDone: string;
+  tasbihResetToast: string;
+  swipeHint: string;
 }
 
 export const UI_STRINGS: Record<Language, UIStrings> = {
@@ -198,6 +205,13 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     pwaManualNote: 'ব্রাউজার মেনু থেকে “Add to Home Screen” অথবা “Install App” নির্বাচন করুন।',
     offlineBadge: '১০০% অফলাইন প্রস্তুত',
     close: 'বন্ধ করুন',
+    recallShort: 'অনুশীলন',
+    undo: 'ফিরিয়ে আনুন',
+    rotate: 'ঘুরান',
+    rotateHint: 'যেকোনো দিকে টেনে ঘুরান',
+    rotateDone: 'সামনে আনুন',
+    tasbihResetToast: 'গণনা শূন্য করা হয়েছে',
+    swipeHint: 'কার্ড বদলাতে ডানে বা বাঁয়ে টানুন',
   },
   en: {
     appName: 'Tadhkirah',
@@ -297,8 +311,19 @@ export const UI_STRINGS: Record<Language, UIStrings> = {
     pwaManualNote: 'Use your browser menu and choose “Add to Home Screen” or “Install App”.',
     offlineBadge: '100% Offline Ready',
     close: 'Close',
+    recallShort: 'Recall',
+    undo: 'Undo',
+    rotate: 'Rotate',
+    rotateHint: 'Drag in any direction to turn it',
+    rotateDone: 'Back to front',
+    tasbihResetToast: 'Count reset to zero',
+    swipeHint: 'Swipe left or right to change cards',
   },
 };
+
+export function formatNumber(value: number, lang: Language): string {
+  return value.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', { useGrouping: false });
+}
 
 export function getCategoryLabel(category: CardCategory, lang: Language): string {
   const t = UI_STRINGS[lang];
