@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:site": "tsc -b && node site/build.mjs",
     "preview": "vite preview",
+    "preview:site": "vite preview --outDir dist-site --base /tadhkirah/",
     "test": "vitest run",
     "cap:sync": "npm run build && cap sync android",
     "cap:android": "cap open android"
