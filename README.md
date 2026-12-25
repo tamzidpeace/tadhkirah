@@ -32,7 +32,7 @@ An open-source, **100% offline-first**, ad-free, tracker-free Islamic micro-ilm 
   - Tablet & Mobile: swipe-first 2D card reader, compact `54px` floating Bottom Dock, and Bottom Sheets.
 - **Two Celestial Themes:** **Cosmic Emerald Night** (default dark with twinkling starfield & subtle astrolabe) and **Fajr Dawn** (warm ivory light).
 - **Calm 60fps 2D Motion:** Gentle vertical idle float that freezes on hover, touch, or focus — respects `prefers-reduced-motion`.
-- **Bismillah Splash & Offline SFX:** Synthesized Web Audio API sounds (click, swipe, switch, tasbih bead tap, welcome chime) — zero external audio files.
+- **Bismillah Splash & Offline SFX:** Synthesized Web Audio API sounds (water drops, wooden tasbih beads, moving air while a card swipes or turns; no bells or melodies) — zero external audio files.
 - **Memorization & Recall Mode (`R`):** Blur meanings for active self-testing, bookmark cards as *Learning* or *Memorized* (zero guilt streaks).
 - **Decks & Interactive Tasbih:** 6 curated topic collections + 7 authentic Adhkar tap-to-count Tasbih (with `Space` key support on desktop).
 - **Shareable PNG Poster:** Export any card as a 1080×1350 Cosmic Emerald PNG via Web Share API or direct download.

@@ -18,6 +18,7 @@ interface CardStageProps {
   language: Language;
   showTransliteration: boolean;
   recallMode: boolean;
+  soundEnabled: boolean;
   bookmarkStatus?: MemorizeStatus;
   onPrev: () => void;
   onNext: () => void;
@@ -34,6 +35,7 @@ export function CardStage({
   language,
   showTransliteration,
   recallMode,
+  soundEnabled,
   bookmarkStatus,
   onPrev,
   onNext,
@@ -145,6 +147,7 @@ export function CardStage({
               language={language}
               showTransliteration={showTransliteration}
               recallMode={recallMode}
+              soundEnabled={soundEnabled}
               bookmarkStatus={bookmarkStatus}
               onDragProgress={(latest) => dragX.set(latest)}
               onSwipeNext={onNext}

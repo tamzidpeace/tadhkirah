@@ -125,11 +125,9 @@ export default function App() {
   }, [activeCard, settings.language]);
 
   const handleUpdateSettings = useCallback((patch: Partial<AppSettings>) => {
-    setSettings((prev) => {
-      sfx.switch(patch.soundEnabled ?? prev.soundEnabled);
-      return { ...prev, ...patch };
-    });
-  }, []);
+    setSettings((prev) => ({ ...prev, ...patch }));
+    sfx.switch(patch.soundEnabled ?? settings.soundEnabled);
+  }, [settings.soundEnabled]);
 
   const handleNext = useCallback(() => {
     if (filteredCards.length <= 1) return;
@@ -186,15 +184,12 @@ export default function App() {
 
   const handleIncrementTasbih = useCallback(() => {
     const dhikr = DHIKR_LIST[activeDhikrIndex] ?? DHIKR_LIST[0];
-    setTasbihCounts((prev) => {
-      const nextCount = (prev[dhikr.id] ?? 0) + 1;
-      const reached = nextCount === dhikr.target;
-      sfx.tasbih(settings.soundEnabled, reached);
-      if (reached) void hapticMedium();
-      else void hapticLight();
-      return { ...prev, [dhikr.id]: nextCount };
-    });
-  }, [activeDhikrIndex, settings.soundEnabled]);
+    const reached = (tasbihCounts[dhikr.id] ?? 0) + 1 === dhikr.target;
+    setTasbihCounts((prev) => ({ ...prev, [dhikr.id]: (prev[dhikr.id] ?? 0) + 1 }));
+    sfx.tasbih(settings.soundEnabled, reached);
+    if (reached) void hapticMedium();
+    else void hapticLight();
+  }, [activeDhikrIndex, settings.soundEnabled, tasbihCounts]);
 
   const handleResetTasbih = useCallback(() => {
     const dhikr = DHIKR_LIST[activeDhikrIndex] ?? DHIKR_LIST[0];
@@ -249,44 +244,52 @@ export default function App() {
 
   const handleCopyCard = useCallback(async () => {
     if (!activeCard) return;
+    sfx.click(settings.soundEnabled);
     const ok = await copyCardText(activeCard, settings.language);
     if (ok) showToast(t.copiedToast);
-    sfx.click(settings.soundEnabled);
   }, [activeCard, settings.language, settings.soundEnabled, showToast, t]);
 
   const handleShareCard = useCallback(
     async (mode: 'share' | 'download' = 'share') => {
       if (!activeCard) return;
+      sfx.click(settings.soundEnabled);
       const result = await shareOrDownloadCard(activeCard, settings.language, mode);
       if (result === 'shared') showToast(t.sharedToast);
       else if (result === 'downloaded') showToast(t.downloadedToast);
       else showToast(t.copiedToast);
-      sfx.click(settings.soundEnabled);
     },
     [activeCard, settings.language, settings.soundEnabled, showToast, t],
   );
 
   const handleInstallPwa = useCallback(async () => {
     if (!installPrompt) return;
+    sfx.click(settings.soundEnabled);
     await installPrompt.prompt();
     const { outcome } = await installPrompt.userChoice;
     if (outcome === 'accepted') {
       setIsInstalled(true);
     }
     setInstallPrompt(null);
-  }, [installPrompt]);
+  }, [installPrompt, settings.soundEnabled]);
 
   const dismissSplash = useCallback(() => {
-    setSplashVisible((prev) => {
-      if (prev) sfx.welcome(settings.soundEnabled);
-      return false;
-    });
+    // The splash can still be tapped while it fades out
+    if (!splashVisible) return;
+    setSplashVisible(false);
+    sfx.welcome(settings.soundEnabled);
     // Touch screens have no arrow buttons, so say once how to change cards
     if (window.matchMedia?.('(pointer: coarse)').matches && !localStorage.getItem(SWIPE_HINT_KEY)) {
       localStorage.setItem(SWIPE_HINT_KEY, '1');
       showToast(t.swipeHint);
     }
-  }, [settings.soundEnabled, showToast, t]);
+  }, [settings.soundEnabled, showToast, splashVisible, t]);
+
+  const closePanels = useCallback(() => {
+    setShortcutsOpen(false);
+    setSettingsOpen(false);
+    setVirtuesOpen(false);
+    sfx.close(settings.soundEnabled);
+  }, [settings.soundEnabled]);
 
   // Global keyboard shortcuts (Desktop-friendly)
   useEffect(() => {
@@ -301,9 +304,7 @@ export default function App() {
 
       if (e.key === 'Escape') {
         if (splashVisible) dismissSplash();
-        else if (shortcutsOpen) setShortcutsOpen(false);
-        else if (settingsOpen) setSettingsOpen(false);
-        else if (virtuesOpen) setVirtuesOpen(false);
+        else if (shortcutsOpen || settingsOpen || virtuesOpen) closePanels();
         return;
       }
 
@@ -318,6 +319,7 @@ export default function App() {
       if (e.key === '?') {
         e.preventDefault();
         setShortcutsOpen((o) => !o);
+        sfx.switch(settings.soundEnabled);
         return;
       }
 
@@ -362,6 +364,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
     activeTab,
+    closePanels,
     dismissSplash,
     handleIncrementTasbih,
     handleNext,
@@ -424,6 +427,7 @@ export default function App() {
             language={settings.language}
             showTransliteration={settings.showTransliteration}
             recallMode={recallMode}
+            soundEnabled={settings.soundEnabled}
             bookmarkStatus={bookmarks[activeCard.id]}
             onPrev={handlePrev}
             onNext={handleNext}
@@ -460,6 +464,7 @@ export default function App() {
           <MemorizeView
             language={settings.language}
             bookmarks={bookmarks}
+            soundEnabled={settings.soundEnabled}
             onBrowseCards={() => handleSelectTab('cards')}
             onOpenInRecall={handleOpenInRecall}
             onSetStatus={handleSetBookmarkStatus}
@@ -482,7 +487,7 @@ export default function App() {
         open={virtuesOpen}
         card={activeCard}
         language={settings.language}
-        onClose={() => setVirtuesOpen(false)}
+        onClose={closePanels}
         onCopy={() => void handleCopyCard()}
         onDownloadPoster={() => void handleShareCard('download')}
       />
@@ -490,18 +495,19 @@ export default function App() {
       <SettingsDrawer
         open={settingsOpen}
         settings={settings}
-        onClose={() => setSettingsOpen(false)}
+        onClose={closePanels}
         onUpdate={handleUpdateSettings}
         onReplaySplash={() => {
           setSettingsOpen(false);
           setSplashVisible(true);
+          sfx.switch(settings.soundEnabled);
         }}
       />
 
       <ShortcutsModal
         open={shortcutsOpen}
         language={settings.language}
-        onClose={() => setShortcutsOpen(false)}
+        onClose={closePanels}
       />
 
       <BismillahSplash
@@ -535,6 +541,7 @@ export default function App() {
                 onClick={() => {
                   toast.undo?.();
                   setToast(null);
+                  sfx.click(settings.soundEnabled);
                 }}
                 className="-my-2 min-h-11 px-1 underline underline-offset-4"
                 style={{ color: 'var(--emerald)' }}

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { animate, motion, useReducedMotion, type AnimationPlaybackControls } from 'framer-motion';
 import { FACING_FRONT, facing, toAxisAngle, turnByDrag, type Orientation } from '../utils/rotation';
+import { sfx } from '../utils/sfx';
 import { formatSource, randomName } from '../data/names';
 import type { Language } from '../types/tadhkirah';
 
@@ -8,6 +9,7 @@ interface Card3DProps {
   /** While true the card is a solid object that dragging turns in any direction */
   active: boolean;
   language: Language;
+  soundEnabled: boolean;
   children: ReactNode;
 }
 
@@ -15,7 +17,7 @@ const FULL_TURN_PX = 360 / 0.55;
 const SOLID_SCALE = 0.72;
 const EDGE_LAYERS = [-6, -4, -2, 0, 2, 4, 6];
 
-export function Card3D({ active, language, children }: Card3DProps) {
+export function Card3D({ active, language, soundEnabled, children }: Card3DProps) {
   const reducedMotion = useReducedMotion();
   const patternId = useId();
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -48,6 +50,7 @@ export function Card3D({ active, language, children }: Card3DProps) {
       ease,
       onUpdate: (p) => {
         orientation.current = turnByDrag(orientation.current, dx * (p - done), dy * (p - done));
+        sfx.turn(soundEnabled, Math.hypot(dx, dy) * (p - done));
         done = p;
         draw();
       },
@@ -67,6 +70,7 @@ export function Card3D({ active, language, children }: Card3DProps) {
   useEffect(() => {
     if (active) {
       setSolid(true);
+      sfx.reveal(soundEnabled);
       setDivineName(randomName());
       running.current = [scaleTo(SOLID_SCALE)];
       // A turn and a half shows what the mode does and ends on the name; touching the card takes over at once
@@ -74,6 +78,7 @@ export function Card3D({ active, language, children }: Card3DProps) {
       return stop;
     }
     if (!solid) return;
+    sfx.close(soundEnabled);
 
     const { x, y, z, angle } = toAxisAngle(orientation.current);
     const back = animate(angle, 0, {
@@ -110,6 +115,7 @@ export function Card3D({ active, language, children }: Card3DProps) {
         if (!active) return;
         scale.current = SOLID_SCALE;
         orientation.current = turnByDrag(orientation.current, info.delta.x, info.delta.y);
+        sfx.turn(soundEnabled, Math.hypot(info.delta.x, info.delta.y));
         draw();
       }}
       onPanEnd={(_e, info) => {

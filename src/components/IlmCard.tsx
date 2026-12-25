@@ -22,6 +22,7 @@ import {
 import { UI_STRINGS, formatNumber, getCategoryLabel, getGradeLabel } from '../i18n/ui';
 import type { IlmCardData, Language, MemorizeStatus } from '../types/tadhkirah';
 import { getSwipeDirection } from '../utils/swipe';
+import { sfx } from '../utils/sfx';
 import { Card3D } from './Card3D';
 
 interface IlmCardSurfaceProps {
@@ -281,6 +282,7 @@ interface IlmCardProps {
   language: Language;
   showTransliteration: boolean;
   recallMode: boolean;
+  soundEnabled: boolean;
   bookmarkStatus?: MemorizeStatus;
   onDragProgress?: (x: number) => void;
   onSwipeNext: () => void;
@@ -316,6 +318,7 @@ export function IlmCard({
   language,
   showTransliteration,
   recallMode,
+  soundEnabled,
   bookmarkStatus,
   onDragProgress,
   onSwipeNext,
@@ -413,7 +416,7 @@ export function IlmCard({
         <span>{t.swipePrevHint}</span>
       </motion.div>
 
-      <Card3D active={rotating} language={language}>
+      <Card3D active={rotating} language={language} soundEnabled={soundEnabled}>
         <IlmCardSurface
           card={card}
           index={index}
@@ -424,7 +427,11 @@ export function IlmCard({
           revealed={revealed}
           bookmarkStatus={bookmarkStatus}
           isDragging={isDragging}
-          onToggleReveal={() => setRevealed((r) => !r)}
+          onToggleReveal={() => {
+            setRevealed((r) => !r);
+            if (revealed) sfx.close(soundEnabled);
+            else sfx.reveal(soundEnabled);
+          }}
           onToggleBookmark={onToggleBookmark}
           onToggleRecall={() => {
             setRevealed(false);

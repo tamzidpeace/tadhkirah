@@ -3,10 +3,12 @@ import { Bookmark, BookmarkCheck, Clock, Eye, Trash2 } from 'lucide-react';
 import { CARDS } from '../data/cards';
 import { UI_STRINGS, formatNumber, getCategoryLabel } from '../i18n/ui';
 import type { BookmarkMap, Language, MemorizeStatus } from '../types/tadhkirah';
+import { sfx } from '../utils/sfx';
 
 interface MemorizeViewProps {
   language: Language;
   bookmarks: BookmarkMap;
+  soundEnabled: boolean;
   onBrowseCards: () => void;
   onOpenInRecall: (cardId: string) => void;
   onSetStatus: (cardId: string, status: MemorizeStatus) => void;
@@ -16,6 +18,7 @@ interface MemorizeViewProps {
 export function MemorizeView({
   language,
   bookmarks,
+  soundEnabled,
   onBrowseCards,
   onOpenInRecall,
   onSetStatus,
@@ -23,6 +26,11 @@ export function MemorizeView({
 }: MemorizeViewProps) {
   const t = UI_STRINGS[language];
   const [filter, setFilter] = useState<'all' | MemorizeStatus>('all');
+
+  const selectFilter = (next: 'all' | MemorizeStatus) => {
+    setFilter(next);
+    sfx.switch(soundEnabled);
+  };
 
   const savedCards = CARDS.filter((c) => Boolean(bookmarks[c.id]));
   const learningCount = savedCards.filter((c) => bookmarks[c.id] === 'learning').length;
@@ -47,7 +55,7 @@ export function MemorizeView({
           <div className="chip-row">
             <button
               type="button"
-              onClick={() => setFilter('all')}
+              onClick={() => selectFilter('all')}
               aria-pressed={filter === 'all'}
               className="chip"
             >
@@ -55,7 +63,7 @@ export function MemorizeView({
             </button>
             <button
               type="button"
-              onClick={() => setFilter('learning')}
+              onClick={() => selectFilter('learning')}
               aria-pressed={filter === 'learning'}
               className="chip"
             >
@@ -63,7 +71,7 @@ export function MemorizeView({
             </button>
             <button
               type="button"
-              onClick={() => setFilter('memorized')}
+              onClick={() => selectFilter('memorized')}
               aria-pressed={filter === 'memorized'}
               className="chip"
             >
