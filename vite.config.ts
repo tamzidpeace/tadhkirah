@@ -21,6 +21,8 @@ export default defineConfig({
         theme_color: '#06110E',
         background_color: '#06110E',
         display: 'standalone',
+        // Installed copies from when the app lived at the site root keep their identity
+        id: '/tadhkirah/',
         start_url: base,
         scope: base,
         lang: 'bn',

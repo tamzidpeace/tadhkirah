@@ -7,7 +7,9 @@
 
 An open-source, **100% offline-first**, ad-free, tracker-free Islamic micro-ilm card app for **daily Duas**, **short Quranic Ayahs**, and **Authentic Hadiths** — built purely as **Sadaqah Jariyah** to replace idle doomscrolling with calm, authentic remembrance.
 
-> **Live Beta PWA:** https://tamzidpeace.github.io/tadhkirah/
+> **Website:** https://tamzidpeace.github.io/tadhkirah/
+>
+> **Live Beta PWA:** https://tamzidpeace.github.io/tadhkirah/app/
 >
 > *Note: Tadhkirah is currently in **Beta (`v0.1.0-beta.2`)** while testing PWA UX, offline caching, and content accuracy across mobile and desktop devices.*
 
@@ -15,8 +17,8 @@ An open-source, **100% offline-first**, ad-free, tracker-free Islamic micro-ilm 
 
 ## Install as a Mobile or Desktop App (PWA)
 
-- **Android (Chrome):** Open https://tamzidpeace.github.io/tadhkirah/ → tap menu (`⋮`) → **Install app** / **Add to Home screen**.
-- **iOS (Safari):** Open https://tamzidpeace.github.io/tadhkirah/ → tap **Share** → **Add to Home Screen**.
+- **Android (Chrome):** Open https://tamzidpeace.github.io/tadhkirah/app/ → tap menu (`⋮`) → **Install app** / **Add to Home screen**.
+- **iOS (Safari):** Open https://tamzidpeace.github.io/tadhkirah/app/ → tap **Share** → **Add to Home Screen**.
 - **Desktop (Chrome / Edge):** Click the install icon in the address bar (or open the **Widgets** tab inside the app).
 
 ---
@@ -72,10 +74,11 @@ npm run build     # Type-check & build production PWA into dist/
 npm run preview   # Preview production build locally
 ```
 
-To build for a GitHub Pages subpath locally:
+GitHub Pages serves the public website (`site/`) at `/tadhkirah/` and the PWA at `/tadhkirah/app/`. To build and preview both locally:
 
 ```bash
-VITE_BASE_PATH=/tadhkirah/ npm run build
+npm run build:site     # Writes dist-site/
+npm run preview:site
 ```
 
 ---
