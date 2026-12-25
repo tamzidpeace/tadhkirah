@@ -1,8 +1,10 @@
 // Renders the public website for one language. Card and name texts come from src/data.
+import { shamsa } from './ornament.mjs';
+
 const REPO = 'https://github.com/tamzidpeace/tadhkirah';
 const URL_ROOT = 'https://tamzidpeace.github.io/tadhkirah/';
 
-/** The arches of the arcade, in the order of the day. `from` is the hour each one opens at. */
+/** The hero's cards in the order of the day. `from` is the hour each one is shown from. */
 const HOURS = [
   { id: 'dawn', from: 4, card: 'dua-afiyah-12', bn: 'ভোর', en: 'Dawn' },
   { id: 'morning', from: 7, card: 'dua-leaving-home-10', bn: 'সকাল', en: 'Morning' },
@@ -111,19 +113,17 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 
 const NICHE = 'M0 104V92C0 74 10 68 26 64C40 60 46 40 50 10C54 40 60 60 74 64C90 68 100 74 100 92V104';
 
-const arch = (hour, card, lang, t, open) => `
-        <article class="arch ${hour.id}${open ? ' open' : ''}" data-from="${hour.from}">
-          <div class="sky" aria-hidden="true"><i class="orb"></i><svg class="town" viewBox="0 0 760 150"><path d="M0 150V96h70V80h46v16h60c0-22 14-32 30-42 16 10 30 20 30 42h50V34l6-18 6 18v62h26c0-34 26-48 56-68 30 20 56 34 56 68h26V34l6-18 6 18v62h56V78h50v18h40c0-18 12-26 24-34 12 8 24 16 24 34h92v54Z"/></svg></div>
-          <svg class="rim" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100C0 56 12 44 27 36C40 28 47 16 50 1C53 16 60 28 73 36C88 44 100 56 100 100"/></svg>
-          <h3 class="time"><button type="button" aria-expanded="${open}">${hour[lang]}</button></h3>
-          <div class="card">
-            <h4>${esc(card.title[lang])}</h4>
+const niche = `<svg class="niche" viewBox="0 0 100 104" preserveAspectRatio="none" aria-hidden="true"><path d="${NICHE}"/></svg>`;
+
+const hourCard = (hour, card, lang, t, shown) => `
+          <article class="card${shown ? ' shown' : ''}" id="${hour.id}">
+            ${niche}
+            <h3>${esc(card.title[lang])}</h3>
             ${card.arabic ? `<p class="ar" lang="ar" dir="rtl">${card.arabic}</p>` : ''}
             <p class="meaning">${esc(card.meaning[lang])}</p>
             <p class="ref">${esc(card.reference[lang])}</p>
             <p class="when"><b>${t.when}</b> ${esc(card.whenToRead[lang])}</p>
-          </div>
-        </article>`;
+          </article>`;
 
 export function renderPage(lang, { cards, names, dhikr }) {
   const t = COPY[lang];
@@ -150,14 +150,14 @@ export function renderPage(lang, { cards, names, dhikr }) {
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${t.title}</title>
   <meta name="description" content="${esc(t.description)}">
-  <meta name="theme-color" content="#0F4234">
+  <meta name="theme-color" content="#06110E">
   <link rel="canonical" href="${URL_ROOT}${lang === 'bn' ? '' : 'en/'}">
   <link rel="alternate" hreflang="bn" href="${URL_ROOT}">
   <link rel="alternate" hreflang="en" href="${URL_ROOT}en/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${t.title}">
   <meta property="og:description" content="${esc(t.description)}">
-  <meta property="og:image" content="${URL_ROOT}img/share-${lang}.png">
+  <meta property="og:image" content="${URL_ROOT}img/share-${lang}.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="${root}icon.svg">
   <script>
@@ -171,6 +171,7 @@ export function renderPage(lang, { cards, names, dhikr }) {
   <link rel="stylesheet" href="${root}style.css">
 </head>
 <body>
+  <div class="cosmos" aria-hidden="true"><i></i><i></i><canvas id="stars"></canvas></div>
   <a class="skip" href="#main">${t.skip}</a>
   <header class="top">
     <a class="brand" href="./"><img src="${root}icon.svg" width="40" height="40" alt=""><span>Tadhkirah</span> <span lang="ar" dir="rtl" class="brand-ar">تَذْكِرَة</span></a>
@@ -184,14 +185,16 @@ export function renderPage(lang, { cards, names, dhikr }) {
     <section class="hero">
       <div class="intro">
         <h1>${t.h1}</h1>
-        <div>
-          <p class="lead">${t.lead(digits(cards.length))}</p>
-          <p class="actions"><a class="btn" href="${root}app/">${t.open}</a><a class="link" href="#install">${t.how}</a></p>
-          <p class="facts">${t.facts}</p>
-        </div>
+        <p class="lead">${t.lead(digits(cards.length))}</p>
+        <p class="actions"><a class="btn" href="${root}app/">${t.open}</a><a class="link" href="#install">${t.how}</a></p>
+        <p class="facts">${t.facts}</p>
       </div>
-      <h2 class="sr">${t.arcade}</h2>
-      <div class="arcade" tabindex="-1">${HOURS.map((h, i) => arch(h, byId(h.card), lang, t, i === 0)).join('')}
+      <div class="stage">
+        ${shamsa()}
+        <h2 class="sr">${t.arcade}</h2>
+        <div class="cards">${HOURS.map((h, i) => hourCard(h, byId(h.card), lang, t, i === 0)).join('')}
+        </div>
+        <div class="hours js-only">${HOURS.map((h, i) => `<button type="button" aria-pressed="${i === 0}" aria-controls="${h.id}" data-from="${h.from}">${h[lang]}</button>`).join('')}</div>
       </div>
     </section>
 
@@ -205,7 +208,7 @@ export function renderPage(lang, { cards, names, dhikr }) {
       <div class="turner" id="turner">
         <div class="turner-body">
           <div class="face front">
-            <svg class="niche" viewBox="0 0 100 104" preserveAspectRatio="none" aria-hidden="true"><path d="${NICHE}"/></svg>
+            ${niche}
             <p class="face-title">${esc(turnCard.title[lang])}</p>
             <p class="ar" lang="ar" dir="rtl">${turnCard.arabic}</p>
             <p class="meaning">${esc(turnCard.meaning[lang])}</p>
@@ -223,7 +226,10 @@ export function renderPage(lang, { cards, names, dhikr }) {
         <h2>${t.tasbihTitle}</h2>
         <p>${t.tasbihBody}</p>
       </div>
-      <button type="button" class="string" id="string" aria-label="${t.tasbihBtn}"><svg id="beads" aria-hidden="true"></svg></button>
+      <button type="button" class="string" id="string" aria-label="${t.tasbihBtn}"><svg id="beads" aria-hidden="true"><defs>
+        <radialGradient id="bead" cx=".36" cy=".3" r=".75"><stop stop-color="#9be3c8"/><stop offset=".22" stop-color="#2c8f70"/><stop offset=".7" stop-color="#0c4a39"/><stop offset="1" stop-color="#04211a"/></radialGradient>
+        <radialGradient id="bead-on" cx=".36" cy=".3" r=".75"><stop stop-color="#fff6d6"/><stop offset=".25" stop-color="#ecc673"/><stop offset=".72" stop-color="#a87527"/><stop offset="1" stop-color="#4f330c"/></radialGradient>
+      </defs><path/></svg></button>
       <div class="count">
         <p class="ar" lang="ar" dir="rtl" id="dhikr-ar"></p>
         <p id="dhikr-tr"></p>
