@@ -277,6 +277,7 @@ export function renderPage(lang, { cards, names, dhikr }) {
   <footer>
     <p>${t.footer}</p>
     <a class="link" href="${REPO}">${t.source}</a>
+    <script defer src="https://my-analytics.curious-arafat.workers.dev/tracker.js" data-site="tadhkirah" data-badge="true" data-label="visits" data-theme="auto"></script>
   </footer>
   <script type="application/json" id="data">${data}</script>
   <script src="${root}main.js" defer></script>
